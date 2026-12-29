@@ -4142,8 +4142,8 @@
 
     var pageHead =
       '<title>Mestre de Mesa</title>\n' +
-      '<meta name="claude:search" content="Hub de mestre compatível com 5e. Planeja sessões por campanha em cards que se arrastam para mudar a ordem, com roteiro, imagens e combates; tem fichas dos players com o que cada um pode fazer no turno, tracker de iniciativa, bestiário com busca, montagem de combates por XP e rolagem de tesouro. Painel em tons de pergaminho e vermelho, com abas.">\n' +
-      '<meta name="description" content="Hub de mestre compatível com 5e: sessões, fichas dos players, tracker de iniciativa, bestiário e montagem de combates pela provisão de XP.">\n' +
+      '<meta name="claude:search" content="Hub de mestre para RPG de mesa, compatível com a quinta edição (5E). Planeja sessões por campanha em cards que se arrastam para mudar a ordem, com roteiro, imagens e combates; tem fichas dos players com o que cada um pode fazer no turno, tracker de iniciativa, bestiário com busca, montagem de combates por XP e rolagem de tesouro. Painel em tons de pergaminho e vermelho, com abas.">\n' +
+      '<meta name="description" content="Hub de mestre para RPG de mesa, compatível com a quinta edição (5E): sessões, fichas dos players, tracker de iniciativa, bestiário e montagem de combates pela provisão de XP.">\n' +
       '<style id="appStyle">' + STYLE_TEXT + '</style>';
 
     var bodyMarkup = BODY_SHELL_HTML +

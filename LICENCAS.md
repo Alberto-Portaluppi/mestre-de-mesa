@@ -1,10 +1,14 @@
 # Licenças
 
+## Código
+
+O código deste projeto está sob a [licença MIT](LICENSE). Ela não cobre o conteúdo de jogo nem as bibliotecas de `vendor/`, que têm as licenças abaixo.
+
 ## Conteúdo de jogo
 
 This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-O material foi modificado: resumido, reorganizado e em parte traduzido para o português. Este projeto é 5E compatible.
+O material foi modificado: resumido, reorganizado e em parte traduzido para o português. A pasta `data/` e os textos de regras do site podem ser usados sob a mesma CC-BY-4.0, mantendo o crédito acima. Este projeto é 5E compatible.
 
 As fichas de criaturas e os itens mágicos foram estruturados a partir de [5e-bits/5e-database](https://github.com/5e-bits/5e-database), com correções feitas pelo PDF oficial do SRD 5.2.1.
 

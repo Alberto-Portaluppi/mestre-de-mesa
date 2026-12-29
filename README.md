@@ -1,10 +1,14 @@
 # Mestre de Mesa
 
-Painel do mestre para RPG de mesa, **5E compatible**, em português. É HTML, CSS e JavaScript puros: não instala nada e não precisa de servidor.
+Painel do mestre para RPG de mesa, em português, **compatível com a quinta edição (5E compatible)**.
+
+**Abrir o site: https://alberto-portaluppi.github.io/mestre-de-mesa/**
+
+É HTML, CSS e JavaScript puros: não instala nada e não precisa de servidor.
 
 ## Como usar
 
-Baixe a pasta e abra `index.html` no navegador. Também funciona no GitHub Pages.
+Abra o link acima, ou baixe a pasta e abra `index.html` no navegador.
 
 Tudo fica salvo no navegador que você usa (`localStorage`). Limpar os dados do navegador apaga as sessões.
 
@@ -29,6 +33,8 @@ node tools/test_ficha.js
 
 ## Licenças
 
-Veja [LICENCAS.md](LICENCAS.md).
+O código é livre, sob a [licença MIT](LICENSE). O conteúdo de jogo (pasta `data/`) vem do SRD 5.2.1 e segue a CC-BY-4.0. Detalhes em [LICENCAS.md](LICENCAS.md).
+
+Projeto independente e não oficial.
 
 This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
