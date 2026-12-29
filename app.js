@@ -4466,10 +4466,10 @@
   var SCROLL_COST = [15, 25, 100, 150, 1000, 1500, 10000, 12500, 15000, 50000];
   function itemValueText(it) {
     var base = RARITY_INFO[it.raridade].valor, nome = it.nome || "";
-    var lv = nome.match(/^Spell Scroll \((?:cantrip|level (\d))\)/);
+    var lv = nome.match(/^Pergaminho de Magia \((?:truque|(\d)º círculo)\)/);
     if (lv) return fmtInt(SCROLL_COST[lv[1] || 0] * 2) + " PO";
-    if (/^(Potion|Oil|Elixir|Philter|Ammunition)\b/i.test(nome)) return fmtInt(base / 2) + " PO, consumível";
-    if (/^(Weapon|Armor|Shield) \+/i.test(nome)) return fmtInt(base) + " PO + o preço do item comum";
+    if (/^(Poção|Óleo|Elixir|Filtro|Munição) /i.test(nome)) return fmtInt(base / 2) + " PO, consumível";
+    if (/^(Arma|Armadura|Escudo) \+/i.test(nome)) return fmtInt(base) + " PO + o preço do item comum";
     return fmtInt(base) + " PO";
   }
   function itemTableName(it) { return themeName(it.tema) + " — " + RARITY_INFO[it.raridade].nome; }
