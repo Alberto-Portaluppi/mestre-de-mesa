@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mestre de Mesa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hub de mestre compatível com 5e: sessões, fichas dos players, tracker de iniciativa, bestiário e montagem de combates pela provisão de XP.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-row">
+    <div class="brand">
+      <h1>Mestre <span class="rule">de Mesa</span></h1>
+      <span class="tagline">Compatível com 5e · Hub de Mestre</span>
+    </div>
+    <div class="campaign-switch">
+      <label for="campaignSelect">Campanha</label>
+      <select id="campaignSelect"></select>
+      <button class="btn-ghost" id="campaignManageBtn" type="button" title="Criar, renomear e configurar campanhas e one-shots">Gerenciar</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span class="sync-pill" id="syncPill" data-state="offline" role="status"><span class="sync-dot"></span><span id="syncLabel">verificando…</span></span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="tabnav" role="tablist" aria-label="Seções">
+    <button class="tab" id="tabbtn-planejamento" role="tab" aria-selected="true" aria-controls="view-planejamento" type="button">Sessões</button>
+    <button class="tab" id="tabbtn-iniciativa" role="tab" aria-selected="false" aria-controls="view-iniciativa" type="button">Iniciativa</button>
+    <button class="tab" id="tabbtn-players" role="tab" aria-selected="false" aria-controls="view-players" type="button">Players</button>
+    <button class="tab" id="tabbtn-bestiario" role="tab" aria-selected="false" aria-controls="view-bestiario" type="button">Bestiário</button>
+    <button class="tab" id="tabbtn-encontro" role="tab" aria-selected="false" aria-controls="view-encontro" type="button">Montar combate <span class="tab-badge" id="combatBadge" hidden>0</span></button>
+    <button class="tab" id="tabbtn-recompensas" role="tab" aria-selected="false" aria-controls="view-recompensas" type="button">Recompensas</button>
+    <button class="tab" id="tabbtn-colinha" role="tab" aria-selected="false" aria-controls="view-colinha" type="button">Colinha</button>
+  </nav>
+
+  <div class="search-row" id="searchRow" style="display:none;">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar por nome ou tipo (português ou inglês)…" autocomplete="off">
+    </div>
+    <button class="btn-primary" id="createCreatureBtn" type="button" style="white-space:nowrap;">+ Criar criatura</button>
+  </div>
+</header>
+
+<!-- ================= PLANEJAMENTO ================= -->
+<div class="view active" id="view-planejamento" role="tabpanel" aria-labelledby="tabbtn-planejamento">
+  <div class="panel">
+    <div class="plan-toolbar">
+      <button class="btn-primary" id="newSessionBtn" type="button" style="margin-left:auto;">+ Nova sessão</button>
+    </div>
+    <div class="plan-body" id="planBody"></div>
+  </div>
+</div>
+
+<!-- ================= INICIATIVA ================= -->
+<div class="view" id="view-iniciativa" role="tabpanel" aria-labelledby="tabbtn-iniciativa">
+  <div class="panel">
+
+    <details class="panel-card add-card" id="initAddCard" open>
+      <summary><h2>Adicionar combatente</h2></summary>
+      <div class="pl-pick" id="initPlayers"></div>
+      <div class="init-form" id="initForm">
+        <div class="field" style="flex:2; min-width:160px;">
+          <label for="initName">Nome</label>
+          <input type="text" id="initName" placeholder="Nome" style="width:100%;">
+        </div>
+        <div class="field">
+          <label for="initInitiative">Iniciativa</label>
+          <input type="number" id="initInitiative" placeholder="—">
+        </div>
+        <div class="field">
+          <label for="initType">Tipo</label>
+          <select id="initType">
+            <option value="player">Jogador</option>
+            <option value="minion">Lacaio</option>
+            <option value="boss">Monstro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="initHp">PV máximo</label>
+          <input type="number" id="initHp" placeholder="—">
+        </div>
+        <div class="field">
+          <label for="initCa">CA</label>
+          <input type="number" id="initCa" placeholder="—">
+        </div>
+        <button class="btn-primary" id="initAddBtn" type="button">Adicionar</button>
+      </div>
+    </details>
+
+    <div class="panel-card" id="mobCard" hidden>
+      <h2>Multidão — resultados médios</h2>
+      <p class="pe-hint">Em vez de rolar um d20 por monstro, o site calcula quantos acertam em média (ou passam na salvaguarda). Use o dano médio da ficha; quem cair a 0 PV sai da luta.</p>
+      <div class="mob-tabs" role="tablist">
+        <button type="button" class="picker-tab" data-mob-mode="atk">Ataques da multidão</button>
+        <button type="button" class="picker-tab" data-mob-mode="save">Salvaguarda da multidão</button>
+        <button type="button" class="picker-tab" data-mob-mode="area">Quantos a área pega</button>
+      </div>
+      <div id="mobBody"></div>
+    </div>
+
+
+    <div class="panel-card">
+      <h2>Ordem de combate</h2>
+      <div class="init-controls">
+        <button class="btn-primary" id="initStartBtn" type="button">▶ Iniciar combate</button>
+        <button class="btn-ghost" id="initRollBtn" type="button" title="Rola d20 + Des para cada monstro que ainda está sem iniciativa">🎲 Rolar iniciativa dos monstros</button>
+        <button class="btn-ghost" id="initUndoBtn" type="button" title="Desfaz a última mudança no combate (Ctrl+Z)" disabled>↶ Desfazer</button>
+        <label class="rw-check" style="margin-top:0;"><input type="checkbox" id="initMobToggle"> Combate contra multidão</label>
+        <span class="init-controls-end">
+          <button class="btn-ghost" id="initRestartBtn" type="button" hidden>↺ Recomeçar</button>
+          <button class="btn-ghost" id="initClearBtn" type="button" title="Tira os monstros e as condições; os jogadores ficam">Limpar combate</button>
+        </span>
+      </div>
+      <div class="table-wrap">
+        <table class="init-table" id="initTable">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Nome</th>
+              <th>PV</th>
+              <th>CA</th>
+              <th>Condições e efeitos</th>
+              <th>Iniciativa</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="initBody"></tbody>
+        </table>
+      </div>
+      <div class="combat-empty" id="initEmpty">Ninguém na mesa ainda. Escolha os jogadores acima, clique em ⚔ numa criatura do Bestiário ou traga um combate pronto de uma sessão.</div>
+      <div class="turn-bar" id="turnBar" hidden>
+        <button class="btn-ghost" id="initPrevBtn" type="button" aria-label="Voltar um turno">◀<span class="wide-only"> Voltar</span></button>
+        <div class="turn-now" aria-live="polite"><span class="round-pill" id="roundPill"></span><b id="turnName"></b></div>
+        <button class="btn-primary" id="initNextBtn" type="button">Próximo<span class="wide-only"> turno</span> ▶</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= PLAYERS ================= -->
+<div class="view" id="view-players" role="tabpanel" aria-labelledby="tabbtn-players">
+  <div class="panel" id="plDrop">
+    <div class="pl-toolbar">
+      <p class="pe-hint">Fichas de <b id="plCampaign"></b>, só para consulta. Clique num player para ver o que ele pode fazer no turno.</p>
+      <button class="btn-primary" id="plImportBtn" type="button">Importar fichas (.json)</button>
+      <input type="file" id="plFile" accept=".json,application/json" multiple hidden>
+    </div>
+    <div class="grid" id="plGrid"></div>
+    <p class="pe-hint" id="plFoot"></p>
+  </div>
+</div>
+
+<!-- ================= BESTIÁRIO ================= -->
+<div class="view" id="view-bestiario" role="tabpanel" aria-labelledby="tabbtn-bestiario">
+
+  <section class="filters" aria-label="Filtros">
+    <div class="filters-inner">
+      <div class="filter-block">
+        <h2>Nível de Desafio</h2>
+        <div class="nd-slider">
+          <div class="nd-readout" id="ndReadout"></div>
+          <div class="range-track">
+            <div class="track-bg"></div>
+            <div class="track-fill" id="trackFill"></div>
+            <input type="range" id="ndMin" aria-label="ND mínimo">
+            <input type="range" id="ndMax" aria-label="ND máximo">
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h2>Tipo de criatura</h2>
+        <div class="chip-row" id="chipRow"></div>
+      </div>
+
+      <div class="filter-block sort">
+        <h2>Ordenar</h2>
+        <select id="sortSelect">
+          <option value="nd-asc">ND — crescente</option>
+          <option value="nd-desc">ND — decrescente</option>
+          <option value="name-asc">Nome — A a Z</option>
+          <option value="name-desc">Nome — Z a A</option>
+        </select>
+        <h2 style="margin-top:12px;">Conferência</h2>
+        <select id="checkedFilter">
+          <option value="all">Todas</option>
+          <option value="no">Só não conferidas</option>
+          <option value="yes">Só conferidas</option>
+        </select>
+        <button class="clear-btn" id="clearBtn" type="button">Limpar filtros</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="results">
+    <div class="results-head"><span class="count-pill" id="countPill"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty-state" id="emptyState" hidden>Nenhuma criatura encontrada com esses filtros.</div>
+  </main>
+</div>
+
+<!-- ================= ENCONTRO (Planejador de Encontro) ================= -->
+<div class="view" id="view-encontro" role="tabpanel" aria-labelledby="tabbtn-encontro">
+  <div class="panel">
+
+    <div class="panel-card">
+      <h2>Grupo de Aventureiros <span class="muted" id="encCampaignName"></span></h2>
+      <div class="panel-row">
+        <div class="field">
+          <label for="calcLevel">Nível</label>
+          <input type="number" id="calcLevel" min="1" max="20" value="1">
+        </div>
+        <div class="field">
+          <label for="calcPlayers">Jogadores</label>
+          <input type="number" id="calcPlayers" min="1" max="10" value="4">
+        </div>
+      </div>
+      <div class="threshold-row">
+        <div class="threshold-chip facil">Baixa<b id="threshBaixa">–</b></div>
+        <div class="threshold-chip normal">Moderada<b id="threshModerada">–</b></div>
+        <div class="threshold-chip dificil">Alta<b id="threshAlta">–</b></div>
+      </div>
+      <p class="pe-hint" style="margin-bottom:0;">Provisão de XP do combate (SRD 5.2.1): XP por personagem do nível × número de jogadores. Gaste a provisão em criaturas sem passar do total.</p>
+    </div>
+
+    <div class="panel-card">
+      <h2>Jogadores na mesa</h2>
+      <div class="enc-players" id="encPlayers"></div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Criaturas do combate</h2>
+      <div class="enc-link" id="encLink" hidden></div>
+
+      <div class="enc-toolbar">
+        <button class="btn-primary" id="openThreatPickerBtn" type="button">+ Adicionar criatura</button>
+        <button class="btn-ghost" id="saveToSessionBtn" type="button">💾 Salvar numa sessão</button>
+        <button class="btn-ghost" id="clearCombatBtn" type="button" style="margin-left:auto;">Limpar tudo</button>
+      </div>
+
+      <div class="enemy-list" id="combatList"></div>
+
+      <div class="result-panel">
+        <div class="result-stat">
+          <div class="rs-k">Dificuldade</div>
+          <div class="rs-v" id="diffBadge">–</div>
+        </div>
+        <div class="result-stat">
+          <div class="rs-k">XP do combate</div>
+          <div class="rs-v mono" id="encounterXp">0</div>
+        </div>
+        <div class="result-stat">
+          <div class="rs-k">XP por jogador</div>
+          <div class="rs-v mono" id="encounterXpEach">0</div>
+        </div>
+        <div class="result-stat">
+          <div class="rs-k">Criaturas</div>
+          <div class="rs-v mono" id="encounterCount">0</div>
+        </div>
+        <div class="budget-meter" id="budgetMeter"></div>
+      </div>
+      <div class="enc-warnings" id="encWarnings"></div>
+      <div class="enc-loot" id="encLoot"></div>
+
+      <div class="enc-export-row">
+        <button class="btn-primary" id="exportToInitBtn" type="button" title="Zera a Iniciativa (os jogadores ficam), coloca estas criaturas e rola a iniciativa delas">⚔ Levar para a Iniciativa</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= RECOMPENSAS ================= -->
+<div class="view" id="view-recompensas" role="tabpanel" aria-labelledby="tabbtn-recompensas">
+  <div class="panel">
+
+    <div class="panel-card">
+      <h2>De qual combate?</h2>
+      <div class="panel-row">
+        <div class="field" style="flex:1 1 260px;">
+          <label for="rwSource">Origem</label>
+          <select id="rwSource" style="width:100%;"></select>
+        </div>
+      </div>
+      <label class="rw-check"><input type="checkbox" id="rwShowDone"> Mostrar também as sessões concluídas</label>
+      <p class="pe-hint" style="margin:8px 0 0;">O tesouro rolado fica salvo no combate escolhido: ao voltar nele, ele aparece de novo.</p>
+      <div class="rw-source-summary" id="rwSourceSummary"></div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Tesouro individual</h2>
+      <p class="pe-hint">Trocados que cada criatura carrega, com fórmulas deste site: ND 0–4 2d6 PO · 5–10 3d6×5 PO · 11–16 4d6×50 PO · 17+ 6d6×200 PO.</p>
+      <div class="enc-toolbar">
+        <button class="btn-primary" id="rwIndividualBtn" type="button">🎲 Rolar tesouro individual</button>
+        <button class="btn-ghost" id="rwClearIndBtn" type="button" style="margin-left:auto;">Limpar individual</button>
+      </div>
+      <div id="rwIndividual"></div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Tesouro de covil</h2>
+      <p class="pe-hint">O tesouro guardado no covil ou carregado pelo chefe. Moedas e quantidade de itens pelo ND de quem lidera o grupo; raridade de cada item pelo nível dos personagens. As fórmulas são deste site e os itens são os do SRD (o nome pode ser trocado à mão).</p>
+      <div class="panel-row">
+        <div class="field">
+          <label for="rwHoardCr">ND do tesouro</label>
+          <select id="rwHoardCr"></select>
+        </div>
+        <div class="field" style="flex:1 1 220px;">
+          <label for="rwTheme">Tema</label>
+          <select id="rwTheme" style="width:100%;">
+            <option value="auto">Automático (pelos monstros)</option>
+            <option value="qualquer">Qualquer (1d4 de tema por item)</option>
+            <option value="arcano">Arcano</option>
+            <option value="belico">Bélico</option>
+            <option value="utensilios">Utilitário</option>
+            <option value="reliquias">Religioso</option>
+          </select>
+        </div>
+      </div>
+      <label class="rw-check"><input type="checkbox" id="rwTwice"> Criatura que adora acumular tesouro (como um dragão): rolar duas vezes na tabela</label>
+      <div class="rw-theme-note" id="rwThemeNote"></div>
+      <div class="enc-toolbar">
+        <button class="btn-primary" id="rwHoardBtn" type="button">🎲 Rolar tesouro de covil</button>
+        <button class="btn-ghost" id="rwAddItemBtn" type="button">+ Mais um item mágico</button>
+        <button class="btn-ghost" id="rwClearHoardBtn" type="button" style="margin-left:auto;">Limpar covil</button>
+      </div>
+      <div id="rwHoard"></div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Resumo da recompensa</h2>
+      <div id="rwSummary"></div>
+      <div class="enc-toolbar">
+        <button class="btn-primary" id="rwSaveBtn" type="button">📜 Adicionar ao roteiro da sessão</button>
+        <button class="btn-ghost" id="rwCopyBtn" type="button">Copiar texto</button>
+        <button class="btn-ghost" id="rwClearBtn" type="button" style="margin-left:auto;">Limpar tudo</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" id="view-colinha" role="tabpanel" aria-labelledby="tabbtn-colinha">
+  <div class="panel">
+    <p class="pe-hint cl-lead">Regras de consulta rápida do SRD 5.2.1, em resumo. Na dúvida, vale o texto do SRD.</p>
+    <div class="cl-grid">
+      <section class="panel-card cl-card cl-wide">
+        <h2>Ações</h2>
+        <table class="cl-table cl-2col">
+          <tr><th>Atacar</th><td>Um ataque com arma ou Ataque Desarmado (mais, com Ataque Extra).</td></tr>
+          <tr><th>Correr</th><td>Ganha movimento igual ao Deslocamento neste turno.</td></tr>
+          <tr><th>Desengajar</th><td>Seu movimento não provoca Ataques de Oportunidade neste turno.</td></tr>
+          <tr><th>Esquivar</th><td>Até o seu próximo turno: ataques contra você com Desvantagem (se vê o atacante) e Vantagem em salv. de Destreza.</td></tr>
+          <tr><th>Ajudar</th><td>Aliado tem Vantagem no próximo teste com a sua perícia, ou no próximo ataque contra um inimigo a até 1,5 m de você. Também serve pra estabilizar (Medicina CD 10).</td></tr>
+          <tr><th>Esconder</th><td>Destreza (Furtividade) CD 15, Totalmente Obscurecido ou atrás de cobertura de ¾ ou total e fora da vista dos inimigos. Sucesso: Invisível; o total vira a CD pra te acharem.</td></tr>
+          <tr><th>Influenciar</th><td>Convencer um monstro; o Mestre decide se precisa de teste.</td></tr>
+          <tr><th>Analisar</th><td>Teste de Inteligência pra lembrar ou deduzir algo.</td></tr>
+          <tr><th>Procurar</th><td>Teste de Sabedoria pra perceber algo que não está evidente.</td></tr>
+          <tr><th>Preparar</th><td>Escolhe um gatilho e uma ação (ou movimento); responde com a Reação. Magia preparada exige Concentração.</td></tr>
+          <tr><th>Usar Magia</th><td>Conjura magia de 1 ação ou ativa item ou característica mágica.</td></tr>
+          <tr><th>Usar Objeto</th><td>Usa um objeto que exige ação, ou interage com um segundo objeto no turno.</td></tr>
+        </table>
+        <p class="cl-note"><b>Ataque de Oportunidade:</b> quando uma criatura que você vê sai do seu alcance, você pode usar a Reação pra um ataque corpo a corpo, logo antes de ela sair.</p>
+      </section>
+
+      <section class="panel-card cl-card cl-wide" id="clRef">
+        <h2>Consulta: condições e magias</h2>
+        <div class="picker-tabs" role="tablist">
+          <button type="button" class="picker-tab active" data-cl-ref="cond">Condições</button>
+          <button type="button" class="picker-tab" data-cl-ref="spell">Magias</button>
+        </div>
+        <div class="cl-ref-tools">
+          <input type="text" id="clRefSearch" class="cond-search" placeholder="Buscar condição…" style="margin-bottom:0;">
+          <div class="dur-toggle" id="clRefConc" hidden>
+            <button type="button" class="dur-opt active" data-v="all">Todas</button>
+            <button type="button" class="dur-opt" data-v="conc">Concentração</button>
+            <button type="button" class="dur-opt" data-v="noconc">Sem concentração</button>
+          </div>
+        </div>
+        <div class="cl-ref-list" id="clRefList"></div>
+        <p class="cl-note" id="clRefHint"></p>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Tempo</h2>
+        <table class="cl-table">
+          <tr><th>1 rodada</th><td>6 segundos (cada participante faz um turno)</td></tr>
+          <tr><th>1 minuto</th><td>10 rodadas</td></tr>
+          <tr><th>10 minutos</th><td>100 rodadas</td></tr>
+          <tr><th>1 hora</th><td>600 rodadas</td></tr>
+          <tr><th>8 horas</th><td>4.800 rodadas</td></tr>
+        </table>
+        <p class="cl-note">"Até o fim do seu próximo turno" ≈ 1 rodada. Na Iniciativa, o site já conta as rodadas das magias no turno de quem conjurou.</p>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>No seu turno</h2>
+        <ul class="cl-list">
+          <li><b>Movimento</b> até o Deslocamento, podendo dividir antes e depois da ação.</li>
+          <li><b>1 ação</b> (lista abaixo).</li>
+          <li><b>1 Ação Bônus</b>, só se uma característica ou magia der uma.</li>
+          <li><b>1 interação com objeto</b> sem custo (abrir uma porta, sacar algo). A segunda exige a ação Usar Objeto.</li>
+          <li><b>1 Reação</b> por rodada, mesmo no turno dos outros. Volta no início do seu próximo turno.</li>
+        </ul>
+      </section>
+
+
+      <section class="panel-card cl-card">
+        <h2>Classes de Dificuldade</h2>
+        <table class="cl-table">
+          <tr><th>Muito fácil</th><td>5</td><th>Difícil</th><td>20</td></tr>
+          <tr><th>Fácil</th><td>10</td><th>Muito difícil</th><td>25</td></tr>
+          <tr><th>Média</th><td>15</td><th>Quase impossível</th><td>30</td></tr>
+        </table>
+        <p class="cl-note"><b>Percepção Passiva</b> = 10 + bônus de Sabedoria (Percepção); +5 com Vantagem, −5 com Desvantagem.</p>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Dados e jogadas</h2>
+        <ul class="cl-list">
+          <li><b>Vantagem / Desvantagem:</b> 2d20, fica com o maior / menor. Não acumulam, e uma anula a outra.</li>
+          <li><b>Acerto Crítico:</b> 20 natural no ataque acerta sempre; role os dados de dano duas vezes e some os modificadores uma vez.</li>
+          <li><b>Inspiração Heroica:</b> gasta pra rolar de novo qualquer dado, logo depois de rolar; vale o novo. Quem já tem e ganha outra perde, a menos que passe pra um colega sem.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Concentração</h2>
+        <ul class="cl-list">
+          <li><b>Ao sofrer dano:</b> salvaguarda de Constituição, CD 10 ou metade do dano (arredondada pra baixo), o que for maior, até CD 30.</li>
+          <li><b>Acaba se</b> ficar Incapacitado ou morrer.</li>
+          <li><b>Só uma por vez:</b> começar outra magia de Concentração encerra a anterior.</li>
+          <li>Dá pra encerrar quando quiser, sem gastar ação.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Cobertura e visão</h2>
+        <table class="cl-table">
+          <tr><th>Parcial</th><td>+2 na CA e salv. de Destreza</td></tr>
+          <tr><th>Três quartos</th><td>+5 na CA e salv. de Destreza</td></tr>
+          <tr><th>Total</th><td>não pode ser alvo direto</td></tr>
+        </table>
+        <ul class="cl-list">
+          <li><b>Meia-luz:</b> área Parcialmente Obscurecida (Desvantagem em Percepção pra ver).</li>
+          <li><b>Escuridão:</b> Totalmente Obscurecida; quem tenta ver ali fica Cego.</li>
+          <li><b>Visão no Escuro:</b> no alcance, Meia-luz vira Luz Plena e Escuridão vira Meia-luz (em tons de cinza).</li>
+          <li><b>Surpresa:</b> quem é pego desprevenido tem Desvantagem na Iniciativa.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Caindo a 0 PV</h2>
+        <ul class="cl-list">
+          <li><b>Monstro</b> morre a 0 PV (o Mestre pode tratar como personagem).</li>
+          <li><b>Personagem</b> fica Inconsciente e faz Salvaguarda contra Morte no início de cada turno: 10+ é sucesso. 3 sucessos = Estável; 3 falhas = morte.</li>
+          <li><b>1 natural</b> conta como duas falhas; <b>20 natural</b> volta com 1 PV.</li>
+          <li><b>Dano a 0 PV:</b> uma falha; acerto crítico, duas.</li>
+          <li><b>Dano Maciço:</b> se o dano que sobra depois de zerar for ≥ PV máximos, morre na hora.</li>
+          <li><b>Estabilizar:</b> ação Ajudar + Sabedoria (Medicina) CD 10. Estável sem cura volta com 1 PV em 1d4 horas.</li>
+          <li><b>Sangrando:</b> metade dos PV ou menos.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Descansos</h2>
+        <ul class="cl-list">
+          <li><b>Curto (1 hora):</b> gasta Dados de Vida; cada um recupera o dado + mod. de Constituição. Precisa de pelo menos 1 PV.</li>
+          <li><b>Longo (8 horas, 6 de sono):</b> recupera todos os PV e todos os Dados de Vida, PV máximos e atributos reduzidos voltam ao normal, e a Exaustão cai 1 nível. Só um a cada 24 horas (espera 16 h depois de terminar).</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Movimento</h2>
+        <ul class="cl-list">
+          <li><b>Terreno Difícil:</b> cada metro custa 1 metro a mais (não acumula).</li>
+          <li><b>Rastejar, Escalar, Nadar:</b> +1 m por metro (+2 em Terreno Difícil), a menos que tenha o deslocamento próprio.</li>
+          <li><b>Salto em distância:</b> 30 cm por ponto de Força, com 3 m de corrida (metade parado).</li>
+          <li><b>Salto em altura:</b> 1 m + 30 cm por ponto do mod. de Força, com 3 m de corrida (metade parado).</li>
+          <li><b>Queda:</b> 1d6 Contundente a cada 3 m (máx. 20d6) e fica Caído. Na água: Reação + Atletismo ou Acrobacia CD 15 corta o dano pela metade.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Ataque Desarmado</h2>
+        <ul class="cl-list">
+          <li><b>Dano:</b> ataque com mod. de Força + Proficiência; 1 + mod. de Força Contundente.</li>
+          <li><b>Empurrar:</b> salv. de Força ou Destreza (escolha do alvo) contra CD 8 + mod. de Força + Proficiência, ou é empurrado 1,5 m ou fica Caído (à sua escolha).</li>
+          <li><b>Imobilizar:</b> mesma salvaguarda e CD, ou fica Imobilizado; escapar usa a mesma CD. Precisa de uma mão livre.</li>
+          <li>Empurrar e imobilizar só contra alvo no máximo um tamanho maior que você.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Riscos do ambiente</h2>
+        <ul class="cl-list">
+          <li><b>Asfixia:</b> prende a respiração por 1 + mod. de Con minutos (mín. 30 s); depois, 1 nível de Exaustão no fim de cada turno.</li>
+          <li><b>Desidratação:</b> abaixo da água do dia (4 L pra Médio ou Pequeno), 1 nível de Exaustão no fim do dia.</li>
+          <li><b>Desnutrição:</b> menos da metade da comida: salv. de Con CD 10 ou 1 nível de Exaustão; 5 dias sem comer, Exaustão automática.</li>
+          <li><b>Em chamas (Combustão):</b> 1d4 Ígneo no início de cada turno; ação pra rolar no chão (fica Caído) e apagar.</li>
+          <li><b>Exaustão:</b> −2 por nível em Testes de D20 e −1,5 m de Deslocamento por nível; nível 6 = morte.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card cl-card">
+        <h2>Ritmo de viagem</h2>
+        <table class="cl-table">
+          <tr><th></th><td><b>Minuto</b></td><td><b>Hora</b></td><td><b>Dia</b></td></tr>
+          <tr><th>Rápido</th><td>120 m</td><td>6 km</td><td>45 km</td></tr>
+          <tr><th>Normal</th><td>90 m</td><td>4,5 km</td><td>36 km</td></tr>
+          <tr><th>Lento</th><td>60 m</td><td>3 km</td><td>27 km</td></tr>
+        </table>
+        <p class="cl-note">Rápido: Desvantagem em Percepção, Sobrevivência e Furtividade. Normal: Desvantagem em Furtividade. Lento: Vantagem em Percepção e Sobrevivência. Montado, dá pra dobrar a distância por 1 hora.</p>
+      </section>
+
+      <section class="panel-card cl-card cl-wide">
+        <h2>Minhas anotações</h2>
+        <p class="pe-hint" style="margin-top:0;">Regras da casa, lembretes, o que quiser. Salva sozinho.</p>
+        <textarea id="dmNotes" class="plan-roteiro cl-notes" placeholder="Ex.: poção de cura como Ação Bônus na nossa mesa…"></textarea>
+        <div class="saved-note" id="dmNotesStatus"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.
+  <br>O material do SRD foi resumido, reorganizado e em parte traduzido para o português. 5E compatible.
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" hidden role="dialog" aria-modal="true" aria-label="Detalhes da criatura">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="stat-block" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="data/monsters.js"></script>
+<script src="data/spells.js"></script>
+<script src="data/loot.js"></script>
+<script src="data/nomes-pt.js"></script>
+<script src="data/regras.js"></script>
+<script src="sync.js"></script>
+<script src="ficha.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
