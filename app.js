@@ -412,8 +412,8 @@
 
   if (el.createCreatureBtn) el.createCreatureBtn.addEventListener("click", function () { openCreatureForm(null); });
 
-  // Busca sem acento, por palavras, aceitando o nome em português de criatura
-  // cuja ficha está em inglês (data/nomes-pt.js) e o nome original em inglês.
+  // Busca sem acento, por palavras, aceitando outros nomes em português
+  // (data/nomes-pt.js) e o nome original em inglês.
   function searchFold(txt) { return foldText(txt).replace(/[-’'(),]/g, " "); }
   var hayCache = {};
   function creatureHay(c) {
@@ -801,7 +801,12 @@
     return (list || []).map(function (p) { return p.nome + (p.uso ? " (" + p.uso + ")" : "") + ": " + (p.texto || ""); }).join("\n");
   }
   function textToFeatures(text) {
-    return text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).map(function (line) {
+    var linhas = [];
+    text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (l) {
+      if (linhas.length && /^(À vontade|\d+\/dia)\b.*:/i.test(l)) linhas[linhas.length - 1] += "\n" + l;
+      else linhas.push(l);
+    });
+    return linhas.map(function (line) {
       var idx = line.indexOf(":");
       var nome = idx === -1 ? line : line.slice(0, idx).trim();
       var texto = idx === -1 ? "" : line.slice(idx + 1).trim();
@@ -873,16 +878,16 @@
       tf("ceSentidos", "Sentidos", c.sentidos, "visão no escuro 18 m, Percepção passiva 12", "flex:2 1 240px;") +
       tf("ceIdiomas", "Idiomas", c.idiomas, "Comum", "flex:1 1 160px;") +
       '</div><div class="panel-row">' +
-      tf("ceCaNota", "Armadura (nota da CA)", c.caNota, "Chain Shirt, Shield", "flex:1 1 200px;") +
+      tf("ceCaNota", "Armadura (nota da CA)", c.caNota, "Camisão de Malha, Escudo", "flex:1 1 200px;") +
       tf("ceEquipamento", "Equipamento", c.equipamento, "", "flex:1 1 200px;") +
       '</div>' +
 
-      ta("ceTracos", "Traços", c.tracos, "Um por linha. Ex: Pack Tactics: vantagem se um aliado estiver a 1,5 m do alvo.") +
-      ta("ceAcoes", "Ações", c.acoes, "Ex: Bite: Melee Attack Roll +5, alcance 1,5 m. Hit: 7 (1d10 + 2) perfurante.") +
+      ta("ceTracos", "Traços", c.tracos, "Um por linha. Ex: Táticas de Matilha: vantagem se um aliado estiver a 1,5 m do alvo.") +
+      ta("ceAcoes", "Ações", c.acoes, "Ex: Mordida: Ataque corpo a corpo: +5, alcance 1,5 m. Acerto: 7 (1d10 + 2) de dano perfurante.") +
       ta("ceAcoesBonus", "Ações Bônus", c.acoesBonus, "") +
       ta("ceReacoes", "Reações", c.reacoes, "") +
       ta("ceLendarias", "Ações Lendárias", c.lendarias, "") +
-      '<p class="pe-hint">Um item por linha no formato <em>Nome: descrição</em>. Pra recarga ou usos por dia, escreva <em>Fire Breath (Recarga 5–6): …</em></p>' +
+      '<p class="pe-hint">Um item por linha no formato <em>Nome: descrição</em>. Pra recarga ou usos por dia, escreva <em>Sopro Ígneo (Recarga 5–6): …</em></p>' +
 
       '<div class="plan-editor-footer">' +
       (editingSrd
@@ -1930,7 +1935,7 @@
         if (!m) return;
         var hit = (t.split(/Hit:|Acerto:/)[1] || "").split(/\.\s/)[0];
         var avg = 0;
-        (hit.match(/(\d+)\s*\(\s*\d+d\d+[^)]*\)|^\s*(\d+)\s+[A-Z]/g) || []).forEach(function (x) { avg += parseInt(x, 10) || 0; });
+        (hit.match(/(\d+)\s*\(\s*\d+d\d+[^)]*\)|^\s*(\d+)\s+(?:[A-Z]|de dano)/g) || []).forEach(function (x) { avg += parseInt(x, 10) || 0; });
         list.push({ nome: f.nome, bonus: parseInt(m[1], 10), avg: avg, dmgText: hit.trim() });
       });
     });

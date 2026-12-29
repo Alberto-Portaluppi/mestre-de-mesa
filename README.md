@@ -17,7 +17,7 @@ Tudo fica salvo no navegador que você usa (`localStorage`). Limpar os dados do 
 - **Sessões**: campanhas, roteiro em Markdown, imagens e combates de cada sessão, em cards que se arrastam.
 - **Iniciativa**: ordem de turnos, rodadas, PV, CA, condições, magias com duração e concentração, desfazer e cálculo de multidão.
 - **Players**: importa a ficha do jogador em `.json` e mostra o que ele pode fazer no turno. O formato aceito está no exemplo de `tools/test_ficha.js`.
-- **Bestiário**: 342 criaturas do SRD 5.2.1, com busca em português. O texto das fichas está em inglês. Dá para editar e criar criaturas.
+- **Bestiário**: 342 criaturas do SRD 5.2.1, em português (tradução própria), com o tema de tesouro sugerido para cada uma. A busca também aceita o nome em inglês. Dá para editar e criar criaturas.
 - **Montar combate**: dificuldade pelo orçamento de XP do SRD.
 - **Recompensas**: sorteio de moedas e de itens mágicos do SRD. As fórmulas são deste projeto, não de um livro.
 - **Colinha**: ações, condições, regras rápidas e 339 magias resumidas em português.
