@@ -4,7 +4,7 @@ Painel do mestre para RPG de mesa, em português, **compatível com a quinta edi
 
 **Abrir o site: https://alberto-portaluppi.github.io/mestre-de-mesa/**
 
-**Fichas dos jogadores: [Ficha 5.5](https://zaitbr-bit.github.io/D-D_2024/site/)**, site parceiro feito por um amigo. A aba Players importa o `.json` exportado de lá.
+**Fichas dos jogadores: [Ficha 5.5](https://zaitbr-bit.github.io/D-D_2024/site/)**, site parceiro feito por [zaitbr-bit](https://github.com/zaitbr-bit). A aba Players importa o `.json` exportado de lá.
 
 É HTML, CSS e JavaScript puros: não instala nada e não precisa de servidor.
 
