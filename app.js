@@ -3019,7 +3019,7 @@
     var others = planState.players.length - list.length;
     document.getElementById("plFoot").textContent = others ? others + (others === 1 ? " ficha está" : " fichas estão") + " em outra campanha." : "";
     if (!list.length) {
-      grid.innerHTML = '<div class="combat-empty pl-empty">Nenhuma ficha aqui. Peça o .json exportado a cada jogador e importe tudo de uma vez, pelo botão ou arrastando os arquivos para cá.</div>';
+      grid.innerHTML = '<div class="combat-empty pl-empty">Nenhuma ficha aqui. Peça a cada jogador o .json exportado do site <a href="https://zaitbr-bit.github.io/D-D_2024/site/" target="_blank" rel="noopener">Ficha 5.5</a> e importe tudo de uma vez, pelo botão ou arrastando os arquivos para cá.</div>';
       return;
     }
     grid.innerHTML = list.map(function (p) {

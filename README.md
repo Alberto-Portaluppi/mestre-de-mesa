@@ -4,6 +4,8 @@ Painel do mestre para RPG de mesa, em português, **compatível com a quinta edi
 
 **Abrir o site: https://alberto-portaluppi.github.io/mestre-de-mesa/**
 
+**Fichas dos jogadores: [Ficha 5.5](https://zaitbr-bit.github.io/D-D_2024/site/)**, site parceiro feito por um amigo. A aba Players importa o `.json` exportado de lá.
+
 É HTML, CSS e JavaScript puros: não instala nada e não precisa de servidor.
 
 ## Como usar
@@ -16,7 +18,7 @@ Tudo fica salvo no navegador que você usa (`localStorage`). Limpar os dados do 
 
 - **Sessões**: campanhas, roteiro em Markdown, imagens e combates de cada sessão, em cards que se arrastam.
 - **Iniciativa**: ordem de turnos, rodadas, PV, CA, condições, magias com duração e concentração, desfazer e cálculo de multidão.
-- **Players**: importa a ficha do jogador em `.json` e mostra o que ele pode fazer no turno. O formato aceito está no exemplo de `tools/test_ficha.js`.
+- **Players**: importa a ficha em `.json` exportada do [Ficha 5.5](https://zaitbr-bit.github.io/D-D_2024/site/) e mostra o que ele pode fazer no turno. O formato aceito está no exemplo de `tools/test_ficha.js`.
 - **Bestiário**: 342 criaturas do SRD 5.2.1, em português (tradução própria), com o tema de tesouro sugerido para cada uma. A busca também aceita o nome em inglês. Dá para editar e criar criaturas.
 - **Montar combate**: dificuldade pelo orçamento de XP do SRD.
 - **Recompensas**: sorteio de moedas e de itens mágicos do SRD. As fórmulas são deste projeto, não de um livro.
