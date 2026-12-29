@@ -44,16 +44,7 @@
       throw err;
     });
   }
-  if (typeof fetch === "function" && location.protocol !== "file:") {
-    var loadingBox = document.getElementById("planBody");
-    if (loadingBox) loadingBox.innerHTML = '<div class="plan-loading">Carregando suas sessões…</div>';
-    Promise.all([
-      loadJson("estado.json", 2),
-      loadJson("combate.json", 1).catch(function () { return { failed: true }; })
-    ]).then(function (all) { boot(all[0], all[1]); }, function () { loadTrouble = true; boot(null, { failed: true }); });
-  } else {
-    boot(null, null);
-  }
+  boot(null, null);
 
   function main(SYNCED_STATE, COMBAT_FILE) {
 
