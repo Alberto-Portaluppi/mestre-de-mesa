@@ -798,12 +798,16 @@
   // Traços/ações são editados como texto: um por linha, "Nome: descrição".
   // Um "(Recarga 5–6)" ou "(3/Dia)" logo depois do nome vira o campo `uso`.
   function featuresToText(list) {
-    return (list || []).map(function (p) { return p.nome + (p.uso ? " (" + p.uso + ")" : "") + ": " + (p.texto || ""); }).join("\n");
+    return (list || []).map(function (p) { return p.nome + (p.uso ? " (" + p.uso + ")" : "") + ": " + (p.texto || "").replace(/\n/g, "\n    "); }).join("\n");
   }
   function textToFeatures(text) {
+    // Linha com recuo, ou lista de magias ("À vontade: ...", "1/dia cada: ..."),
+    // continua o item anterior.
     var linhas = [];
-    text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (l) {
-      if (linhas.length && /^(À vontade|\d+\/dia)\b.*:/i.test(l)) linhas[linhas.length - 1] += "\n" + l;
+    text.split("\n").forEach(function (bruta) {
+      var l = bruta.trim();
+      if (!l) return;
+      if (linhas.length && (/^\s/.test(bruta) || /^(À vontade|At Will|\d+\/(dia|day))\b[^:]*:/i.test(l))) linhas[linhas.length - 1] += "\n" + l;
       else linhas.push(l);
     });
     return linhas.map(function (line) {
