@@ -31,6 +31,10 @@ Tudo fica salvo no navegador que você usa (`localStorage`). Limpar os dados do 
 
 O conteúdo é só o do SRD. O que existe apenas nos livros não está aqui, mas você pode cadastrar as suas criaturas no Bestiário para uso próprio.
 
+## Contato
+
+Achou um erro ou tem uma sugestão? Abra uma [issue](https://github.com/Alberto-Portaluppi/mestre-de-mesa/issues). É um projeto pessoal, feito no tempo livre, então a resposta pode demorar.
+
 ## Testes
 
 ```
