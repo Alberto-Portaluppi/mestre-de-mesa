@@ -4804,5 +4804,12 @@
   restoreBestiaryScroll();
   restorePlanUi();
   initPlanSync();
+  function abrirPeloLink() {
+    var h = location.hash.slice(1), c = h.indexOf("criatura-") === 0 && creatures.find(function (x) { return x.id === h.slice(9); });
+    if (c) { showTab("bestiario"); openDetail(c); }
+    else if (Object.prototype.hasOwnProperty.call(tabs, h)) showTab(h);
+  }
+  window.addEventListener("hashchange", abrirPeloLink);
+  abrirPeloLink();
   }
 })();

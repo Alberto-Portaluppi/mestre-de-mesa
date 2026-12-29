@@ -22,6 +22,13 @@ Tudo fica salvo no navegador que você usa (`localStorage`). Limpar os dados do 
 - **Recompensas**: sorteio de moedas e de itens mágicos do SRD. As fórmulas são deste projeto, não de um livro.
 - **Colinha**: ações, condições, regras rápidas e 339 magias resumidas em português.
 
+## Páginas para consulta
+
+- [Bestiário 5E em português](https://alberto-portaluppi.github.io/mestre-de-mesa/bestiario-5e.html), com uma página para cada criatura
+- [Magias 5E em português](https://alberto-portaluppi.github.io/mestre-de-mesa/magias-5e.html)
+- [Rastreador de iniciativa 5E](https://alberto-portaluppi.github.io/mestre-de-mesa/rastreador-de-iniciativa.html)
+- [Calculadora de encontros 5E](https://alberto-portaluppi.github.io/mestre-de-mesa/calculadora-de-encontros.html)
+
 O conteúdo é só o do SRD. O que existe apenas nos livros não está aqui, mas você pode cadastrar as suas criaturas no Bestiário para uso próprio.
 
 ## Testes
